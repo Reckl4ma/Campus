@@ -5,8 +5,8 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_DB: campus
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
-      CAMPUS_API_PASSWORD: ${CAMPUS_API_PASSWORD:?Set CAMPUS_API_PASSWORD in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CampusDemoPg_8426}
+      CAMPUS_API_PASSWORD: ${CAMPUS_API_PASSWORD:-CampusDemoApi_7193}
       TZ: Europe/Moscow
     volumes:
       - pgdata:/var/lib/postgresql
@@ -25,7 +25,7 @@ services:
     restart: unless-stopped
     environment:
       Database__Host: database
-      Database__Password: ${CAMPUS_API_PASSWORD}
+      Database__Password: ${CAMPUS_API_PASSWORD:-CampusDemoApi_7193}
       TZ: Europe/Moscow
     depends_on:
       database:
