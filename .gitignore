@@ -1,0 +1,13 @@
+.env
+.env.local
+*.dump
+*.pem
+*.key
+**/bin/
+**/obj/
+node_modules/
+dist/
+.vs/
+.vscode/
+*.user
+*.tsbuildinfo
