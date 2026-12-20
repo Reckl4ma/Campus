@@ -1,0 +1,52 @@
+name: campus
+services:
+  database:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: campus
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      CAMPUS_API_PASSWORD: ${CAMPUS_API_PASSWORD:?Set CAMPUS_API_PASSWORD in .env}
+      TZ: Europe/Moscow
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "127.0.0.1:${PG_PORT:-55432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d campus && psql -U postgres -d campus -Atc 'SELECT count(*) FROM computer.room' | grep -qx 20"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+    networks: [data]
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      Database__Host: database
+      Database__Password: ${CAMPUS_API_PASSWORD}
+      TZ: Europe/Moscow
+    depends_on:
+      database:
+        condition: service_healthy
+    networks: [web, data]
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on: [backend]
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-3440}:80"
+      - "${HTTPS_BIND:-127.0.0.1}:${HTTPS_PORT:-8443}:443"
+    volumes:
+      - tls:/etc/nginx/tls
+    networks: [web]
+
+networks:
+  web:
+  data:
+
+volumes:
+  pgdata:
+  tls:
